@@ -231,23 +231,24 @@ class TestingFarmHandler(
                 chroot = copr_build.target if copr_build else None
             else:
                 copr_build = None
-                chroot = None
                 # several chroots can map to one compose; try them in the
                 # declared preference order and fall back when unavailable
-                for candidate in self.testing_farm_job_helper.test_target2build_targets(
+                candidates = self.testing_farm_job_helper.test_target2build_targets(
                     target,
-                ):
+                )
+                chroot = candidates[0] if candidates else target
+                for candidate in candidates:
                     candidate_build = self.testing_farm_job_helper.get_latest_copr_build(
                         target=candidate,
                         commit_sha=self.data.commit_sha,
                     )
                     if candidate_build:
                         copr_build = candidate_build
+                        chroot = candidate
                     if candidate_build and candidate_build.status not in (
                         BuildStatus.failure,
                         BuildStatus.error,
                     ):
-                        chroot = candidate
                         break
 
             if copr_build and copr_build.status not in (
