@@ -1433,7 +1433,9 @@ def test_sync_statuses_with_builds_and_submit_error_keep_unmatched_error(github_
     build_target = flexmock()
     build_target.should_receive("set_status").with_args(BuildStatus.error).once()
     group = flexmock(grouped_targets=[build_target])
-    flexmock(packit_service.worker.helpers.build.copr_build.sentry_integration).should_receive(
+    flexmock(
+        packit_service.worker.helpers.build.copr.build.sentry_integration,
+    ).should_receive(
         "send_to_sentry",
     ).once()
 
